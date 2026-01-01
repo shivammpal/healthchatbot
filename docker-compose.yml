@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Service 1: The Python API
+  backend:
+    build: .
+    container_name: mental_health_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data               # Keep your RAG docs synced
+      - ./mental_health.db:/app/mental_health.db # Keep your DB saved locally
+    env_file:
+      - .env                           # Read your API Key automatically
+    networks:
+      - app-network
+
+  # Service 2: The React UI
+  frontend:
+    build: ./frontend
+    container_name: mental_health_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend                        # Wait for backend to start
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
